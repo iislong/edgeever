@@ -12,7 +12,6 @@ import type {
 } from "@/lib/local-db";
 import { getEditableMemoTitle } from "@/lib/app-helpers";
 import { parseTagsText } from "@/lib/utils";
-import type { EditorInstanceMemoIdentity } from "./editor-instance-identity";
 
 export type EditorDraftSource = "draft" | "queue" | "memo";
 
@@ -32,31 +31,6 @@ export const getWritableEditorMemoFields = (
     ? fields
     : null
 );
-
-/**
- * Update controlled title/tag fields only when the rendered memo prop and live
- * remapped active memo belong to the same editor instance. This keeps typing
- * responsive if a local ID is remapped before the parent prop re-renders, while
- * still rejecting stray edits during an actual note switch.
- */
-export const updateEditorMemoFieldsForRenderedMemo = (
-  fields: EditorMemoFields,
-  identity: EditorInstanceMemoIdentity,
-  renderedMemoId: string | null,
-  activeMemoId: string | null | undefined,
-  patch: Partial<Pick<EditorMemoFields, "title" | "tagsText">>,
-): EditorMemoFields | null => {
-  if (
-    !renderedMemoId
-    || !activeMemoId
-    || !identity.aliases.has(renderedMemoId)
-    || !identity.aliases.has(activeMemoId)
-    || fields.memoId !== activeMemoId
-  ) {
-    return null;
-  }
-  return { ...fields, ...patch };
-};
 
 export type EditorDraftState = {
   source: EditorDraftSource;
